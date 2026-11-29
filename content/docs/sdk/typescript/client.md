@@ -255,7 +255,7 @@ Returns [`ChatResult`](#types). `sessionId` resolves as soon as the server accep
 
 Ordinary chat throws `BlazingAgentsError` with `status: 409` and `code: "message_id_conflict"` if any message ID is already saved in the session's history. The entire batch is rejected before model or tool work, including when a reused ID has changed content. Regeneration is exempt. After an unknown response, read the history instead of automatically retrying. See [sessions and turns](/platform/sessions-and-turns#send-while-the-agent-is-working).
 
-Errors before streaming throw from `chat()` itself. Reading the body twice raises `stream_error`. See [`POST /v1/agents/:agentId/sessions`](/api-reference/rest-api/sessions#create-session-turn).
+Errors before streaming throw from `chat()` itself. Reading the body twice raises `stream_error`. See [`POST /v1/turns/agents/:agentId/sessions`](/api-reference/rest-api/sessions#create-session-turn).
 
 ### `defineFunction()` [#define-function]
 
@@ -311,7 +311,7 @@ for await (const text of completion.textStream) {
 | `clientRequestId` | `string` | no | Your correlation ID |
 | `abortSignal` | `AbortSignal` | no | Cancels the request |
 
-Returns [`CompletionResult`](#types). `textStream` yields text as it arrives and `text` resolves to the whole output. `toResponse()` returns a plain-text streaming `Response` and works once. A broken stream or a second `toResponse()` call raises `stream_error`. See [`POST /v1/agents/:agentId/generation`](/api-reference/rest-api/generation#generate).
+Returns [`CompletionResult`](#types). `textStream` yields text as it arrives and `text` resolves to the whole output. `toResponse()` returns a plain-text streaming `Response` and works once. A broken stream or a second `toResponse()` call raises `stream_error`. See [`POST /v1/turns/agents/:agentId/generation`](/api-reference/rest-api/generation#generate).
 
 ### `object()` [#object]
 

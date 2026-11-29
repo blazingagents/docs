@@ -9,6 +9,8 @@ description: Run stateless text or structured generation.
 
 Get a one-off answer from an agent without starting a session. Use generation for single-shot text or JSON that matches a schema when you do not need to continue the conversation.
 
+Generation is a turn operation, so it lives under `/v1/turns/` with the other operations that run a turn.
+
 ## Stateless Tool approval [#stateless-tool-approval]
 
 Stateless generation follows the agent's `approvalInChat` policy, but nobody
@@ -18,7 +20,7 @@ with the calls it is allowed to make and is told which actions were blocked. See
 
 ## Endpoints [#endpoints]
 
-### POST /v1/agents/:agentId/generation [#generate]
+### POST /v1/turns/agents/:agentId/generation [#generate]
 
 Run stateless generation.
 
@@ -68,7 +70,7 @@ See [REST errors](/api-reference/protocols/errors) for the error envelope and sh
 #### cURL
 
 ```bash
-curl --no-buffer --request POST "$BLAZING_AGENTS_BASE_URL/v1/agents/ag_1234567890ABCDEF/generation" \
+curl --no-buffer --request POST "$BLAZING_AGENTS_BASE_URL/v1/turns/agents/ag_1234567890ABCDEF/generation" \
   --header "Authorization: Bearer $BLAZING_AGENTS_API_KEY" \
   --header "Content-Type: application/json" \
   --data '{"prompt":"Explain how to reset a password in one sentence.","output":{"type":"text"}}'

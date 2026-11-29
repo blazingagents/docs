@@ -75,7 +75,7 @@ works. Failed or canceled task runs therefore keep their transcript and
 failure details.
 
 Deciding a tool approval round and continuing the turn are one call:
-`POST /tool-approvals/continue` records the round's decisions, then streams
+`POST /v1/turns/agents/{agentId}/sessions/{sessionId}/tool-approvals/continue` records the round's decisions, then streams
 the rest of the turn as an ordinary UI message stream in the same request.
 Nothing is saved for replay, so a dropped chat or continuation stream cannot
 be rejoined; read its answer from the history with the `after` cursor once

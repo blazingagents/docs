@@ -7,12 +7,14 @@ description: Hold conversations with an agent, read their history, and decide to
 
 A session is a conversation Blazing Agents keeps for you, so each new turn continues its saved context. Use these endpoints to start a conversation, continue it, read its history, delete it, and handle tool approvals. A session is saved as soon as its first turn starts, before the model answers. Continuing a session never creates one that is missing.
 
+The operations that run a turn live under `/v1/turns/`: start a session, send a message to one, regenerate an answer, and continue a tool approval round. They stream the answer back. Reading, deleting, forking, steering and stopping use the session's own `/v1/agents/{agentId}/sessions/...` paths.
+
 ## Policy-driven approvals [#policy-driven-approvals]
 
 Sessions follow the agent's `approvalInChat` policy. Whether a tool call waits
 for a person or is escalated by automatic review, you handle it the same way:
 list the pending approvals, then send every decision of the round to
-`POST /tool-approvals/continue`, which streams the rest of the turn back to
+`POST /v1/turns/agents/{agentId}/sessions/{sessionId}/tool-approvals/continue`, which streams the rest of the turn back to
 that request. See
 [review availability](/agents/tools/tool-approvals#review-availability).
 
