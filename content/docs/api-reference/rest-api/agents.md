@@ -55,7 +55,7 @@ configuration or attachment changes must keep every rule valid. See
 
 Get an agent model spending limit.
 
-A USD allowance for model tokens, priced from the built-in model price list or the provider's reported cost. It excludes platform compute, storage, workspace and network charges. Each running turn may finish one model request past the limit. While a limit applies, models without a price are refused, and a turn stops when a response has no reported cost. Resets happen at midnight UTC on the schedule anchored to resetStartDate; a future date applies the limit at once until then. Saving takes effect immediately and keeps the spending already counted in the current period. Requires a tenant API key; a user-scoped request gets forbidden.
+A USD allowance for model tokens, priced from the built-in model price list or the provider's reported cost. It excludes platform compute, storage, workspace and network charges. Each running turn may finish one model request past the limit. A request whose cost is unknown when it ends, such as a response with no reported cost, a stopped stream or a failed request the provider still charged, counts only once its usage is looked up after the turn, so each such request can also go past the limit. While a limit applies, models without a price are refused, and a turn stops when a response has no reported cost. Resets happen at midnight UTC on the schedule anchored to resetStartDate; a future date applies the limit at once until then. Saving takes effect immediately and keeps the spending already counted in the current period. Requires a tenant API key; a user-scoped request gets forbidden.
 
 #### Request
 
@@ -105,7 +105,7 @@ curl "$BLAZING_AGENTS_BASE_URL/v1/agents/ag_1234567890ABCDEF/spending-limit" \
 
 Set an agent model spending limit.
 
-A USD allowance for model tokens, priced from the built-in model price list or the provider's reported cost. It excludes platform compute, storage, workspace and network charges. Each running turn may finish one model request past the limit. While a limit applies, models without a price are refused, and a turn stops when a response has no reported cost. Resets happen at midnight UTC on the schedule anchored to resetStartDate; a future date applies the limit at once until then. Saving takes effect immediately and keeps the spending already counted in the current period. Requires a tenant API key; a user-scoped request gets forbidden.
+A USD allowance for model tokens, priced from the built-in model price list or the provider's reported cost. It excludes platform compute, storage, workspace and network charges. Each running turn may finish one model request past the limit. A request whose cost is unknown when it ends, such as a response with no reported cost, a stopped stream or a failed request the provider still charged, counts only once its usage is looked up after the turn, so each such request can also go past the limit. While a limit applies, models without a price are refused, and a turn stops when a response has no reported cost. Resets happen at midnight UTC on the schedule anchored to resetStartDate; a future date applies the limit at once until then. Saving takes effect immediately and keeps the spending already counted in the current period. Requires a tenant API key; a user-scoped request gets forbidden.
 
 #### Request
 
@@ -685,7 +685,7 @@ curl --request PATCH "$BLAZING_AGENTS_BASE_URL/v1/agents/ag_1234567890ABCDEF" \
 
 Delete an agent.
 
-Permanently deletes an agent. Its workspace is kept. Set `deleteArtifacts` to choose whether its artifacts are deleted too. The platform-managed agent cannot be deleted. An agent cannot be deleted while it has a running turn or a queued or running task run: the call returns `409 agent_busy`, so stop that work or wait for it to finish, then delete again. Once the call returns, agent reads no longer find the agent, and new turns and task runs for it fail with `409 agent_deleting`. Its sessions and their history are deleted in the background: within seconds for most agents, and within minutes for an agent with thousands of sessions. If the call fails, new turns and task runs keep failing until you send it again, which finishes the deletion.
+Permanently deletes an agent. Its workspace is kept. Set `deleteArtifacts` to choose whether its artifacts are deleted too. The platform-managed agent cannot be deleted. An agent cannot be deleted while it has a running turn or a queued or running task run: the call returns `409 agent_busy`, so stop that work or wait for it to finish, then delete again. Once the call returns, agent reads no longer find the agent, and new turns and task runs for it fail with `409 agent_deleting`. Its sessions and their history, and its artifacts when `deleteArtifacts` is `true`, are deleted in the background: within seconds for most agents, and within minutes for an agent with thousands of sessions. The deletion finishes without another call.
 
 #### Request
 
