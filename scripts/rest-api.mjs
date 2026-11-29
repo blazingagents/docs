@@ -11,7 +11,7 @@ const handWrittenPages = new Set(["index", "authentication"]);
 
 /** Pages that do not follow the operation's first tag. */
 const pageOverrides = new Map([
-  ["POST /v1/agents/{agentId}/generation", "generation"],
+  ["POST /v1/turns/agents/{agentId}/generation", "generation"],
 ]);
 const ID_PATTERN = /^\^([a-z]+_)\[0-9A-Za-z\]\{16\}\$$/;
 const FRONTMATTER = /^---\ntitle: (?<title>.+)\ndescription: (?<description>.+)\n---\n/;

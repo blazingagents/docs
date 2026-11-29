@@ -7,6 +7,8 @@ description: Run stateless text or structured generation.
 
 Get a one-off answer from an agent without starting a session. Use generation for single-shot text or JSON that matches a schema when you do not need to continue the conversation.
 
+Generation is a turn operation, so it lives under `/v1/turns/` with the other operations that run a turn.
+
 ## Stateless Tool approval [#stateless-tool-approval]
 
 Stateless generation follows the agent's `approvalInChat` policy, but nobody
