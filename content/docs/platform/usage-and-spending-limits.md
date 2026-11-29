@@ -220,11 +220,13 @@ If you turn a limit off and on again within one period, its spending count picks
 
 The limit counts model tokens, including cache tokens, priced from the model price list built into Blazing Agents. It excludes Blazing Agents platform, workspace, storage, network, and web search charges. This cost can differ from your provider's invoice or negotiated prices.
 
-Models from a `custom` provider, and models missing from that price list, cannot be priced. While a limit applies, turns that use them are refused. If a model response arrives without a cost Blazing Agents can determine, its cost is not counted and the turn stops after that response with `unpriced`.
+Models from a `custom` provider, and models missing from that price list, cannot be priced. While a limit applies, turns that use them are refused. If a model response arrives without a cost Blazing Agents can determine, its cost is not counted then, and the turn stops after that response with `unpriced`.
 
 `spentUsd` is the cost of model responses in the current period. `availableUsd` is the amount minus `spentUsd`, never below zero.
 
-Blazing Agents checks the limit before each model request and adds each response's cost after it arrives. A running turn can therefore finish one request past the limit, and concurrent turns can together go over it by about one request each. Treat the allowance as a spending control, not an exact invoice ceiling.
+Blazing Agents checks the limit before each model request and adds each response's cost after it arrives. A running turn can therefore finish one request past the limit, and concurrent turns can together go over it by one request each. Treat the allowance as a spending control, not an exact invoice ceiling.
+
+Some requests end without a known cost: a response with no reported cost, a stopped stream, a failed request your provider still charged, or a cost Blazing Agents could not record. Each of these can also take spending past the limit. Their cost counts only after the turn, once Blazing Agents looks up their usage with your provider, and some providers never answer. Until then, the limit checks for new turns and requests see less than your provider billed.
 
 ### Handle a spending stop [#spending-limit-stops]
 
