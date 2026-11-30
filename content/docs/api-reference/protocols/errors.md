@@ -111,8 +111,10 @@ the final value. When the failure has a code, a chat stream first sends a
 transient `data-ba-error` event whose `data` has the shape of this page's
 `error` object, with the same `code`, `message`, and `details`. A model
 spending stop sends `model_spending_limit_exceeded` with its scope, balances,
-and reset time in `details`. A stream that is cut after it starts sends
-`turn_interrupted`, which no HTTP error returns. Model and tool failures carry
+and reset time in `details`. A stream that is cut after it starts usually sends
+`turn_interrupted`, which no HTTP error returns. A platform fault can also close
+the stream with no event and no `data: [DONE]`, which also means the turn was
+interrupted. Model and tool failures carry
 no code. See [error events](/api-reference/protocols/streaming#error-events).
 Relay responses built by the SDK keep the original request ID.
 
@@ -303,7 +305,7 @@ Credentials, API keys, and your account's deletion state.
 
 **The request has no valid credential.**
 
-The `Authorization` header is missing, or it holds an API key that is revoked, expired, or mistyped. Dashboard-only endpoints, such as creating API keys, checkout, and account deletion, also return this code when you call them with an API key.
+The `Authorization` header is missing, or it holds an API key that is revoked, expired, or mistyped. A turn request with no Bearer token, or with a token that has the shape of neither an API key nor a dashboard sign-in, is refused before its body is read. Dashboard-only endpoints, such as creating API keys, checkout, and account deletion, also return this code when you call them with an API key.
 
 HTTP `401`. Retrying the same request fails the same way until you fix the cause.
 
@@ -408,7 +410,7 @@ Malformed input, missing resources, and pagination.
 
 **The request cannot be carried out as sent.**
 
-The request is well formed, but something about it does not make sense for the current state. Examples: a body that is not valid JSON, an API key expiry in the past, a thinking level on an agent with no model, regenerating in a session that does not exist, or an expired MCP sign-in link. `413` means the body or file is too large, and `415` means the file type is not accepted, such as an agent avatar that is not PNG, JPEG, or WebP.
+The request is well formed, but something about it does not make sense for the current state. Examples: a body that is not valid JSON, an API key expiry in the past, a thinking level on an agent with no model, regenerating in a session that does not exist, or an expired MCP sign-in link. A turn request with a malformed `X-BA-User-Id` is also refused with `400`, before its API key is checked. `413` means the body or file is too large, and `415` means the file type is not accepted, such as an agent avatar that is not PNG, JPEG, or WebP.
 
 HTTP `400`, `413`, or `415`. Retrying the same request fails the same way until you fix the cause.
 
@@ -1113,13 +1115,13 @@ Your plan, your usage credit, and billing your own users.
 
 **Too many requests at once.**
 
-Either more turns are running at once than your plan's [concurrent turn limit](/api-reference/protocols/service-limits#concurrent-turns) allows, or you created agents, tasks, or workspaces faster than the [creation rate limit](/api-reference/protocols/service-limits#tenant-resource-creation-rate) allows. Concurrent turn overflow has no `Retry-After`. Creation-rate overflow sends `Retry-After` with the whole seconds to wait.
+More turns are running at once than your plan's [concurrent turn limit](/api-reference/protocols/service-limits#concurrent-turns) allows, you created agents, tasks, or workspaces faster than the [creation rate limit](/api-reference/protocols/service-limits#tenant-resource-creation-rate) allows, or you sent turn requests faster than the platform accepts them. Concurrent turn overflow has no `Retry-After`. The other two send `Retry-After` with the whole seconds to wait.
 
 HTTP `429`. Retrying the same request can succeed.
 
 To fix it:
 
-- For creation-rate overflow, wait for the time in the `Retry-After` header.
+- For creation-rate overflow or too many turn requests, wait for the time in the `Retry-After` header.
 - For concurrent turn overflow, or when `Retry-After` is absent, retry with backoff and jitter, and limit how many turns you run at once. See [limit and capacity outcomes](/platform/usage-and-spending-limits#limit-and-capacity-outcomes).
 
 ### `subscription_required` [#subscription_required]

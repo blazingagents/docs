@@ -52,7 +52,7 @@
       "group": "auth-and-access",
       "statuses": [401],
       "title": "The request has no valid credential.",
-      "whatHappened": "The `Authorization` header is missing, or it holds an API key that is revoked, expired, or mistyped. Dashboard-only endpoints, such as creating API keys, checkout, and account deletion, also return this code when you call them with an API key.",
+      "whatHappened": "The `Authorization` header is missing, or it holds an API key that is revoked, expired, or mistyped. A turn request with no Bearer token, or with a token that has the shape of neither an API key nor a dashboard sign-in, is refused before its body is read. Dashboard-only endpoints, such as creating API keys, checkout, and account deletion, also return this code when you call them with an API key.",
       "howToFix": [
         "Send `Authorization: Bearer <key>` with a current key from the [API keys page](https://www.blazingagents.com/app/keys).",
         "Check that your backend reads the key from the environment you expect and that it was copied in full.",
@@ -145,7 +145,7 @@
       "group": "requests-and-validation",
       "statuses": [400, 413, 415],
       "title": "The request cannot be carried out as sent.",
-      "whatHappened": "The request is well formed, but something about it does not make sense for the current state. Examples: a body that is not valid JSON, an API key expiry in the past, a thinking level on an agent with no model, regenerating in a session that does not exist, or an expired MCP sign-in link. `413` means the body or file is too large, and `415` means the file type is not accepted, such as an agent avatar that is not PNG, JPEG, or WebP.",
+      "whatHappened": "The request is well formed, but something about it does not make sense for the current state. Examples: a body that is not valid JSON, an API key expiry in the past, a thinking level on an agent with no model, regenerating in a session that does not exist, or an expired MCP sign-in link. A turn request with a malformed `X-BA-User-Id` is also refused with `400`, before its API key is checked. `413` means the body or file is too large, and `415` means the file type is not accepted, such as an agent avatar that is not PNG, JPEG, or WebP.",
       "howToFix": [
         "Read `message`, which names the problem.",
         "Change the request to match, then send it again."
@@ -743,9 +743,9 @@
       "group": "plan-and-billing",
       "statuses": [429],
       "title": "Too many requests at once.",
-      "whatHappened": "Either more turns are running at once than your plan's [concurrent turn limit](/api-reference/protocols/service-limits#concurrent-turns) allows, or you created agents, tasks, or workspaces faster than the [creation rate limit](/api-reference/protocols/service-limits#tenant-resource-creation-rate) allows. Concurrent turn overflow has no `Retry-After`. Creation-rate overflow sends `Retry-After` with the whole seconds to wait.",
+      "whatHappened": "More turns are running at once than your plan's [concurrent turn limit](/api-reference/protocols/service-limits#concurrent-turns) allows, you created agents, tasks, or workspaces faster than the [creation rate limit](/api-reference/protocols/service-limits#tenant-resource-creation-rate) allows, or you sent turn requests faster than the platform accepts them. Concurrent turn overflow has no `Retry-After`. The other two send `Retry-After` with the whole seconds to wait.",
       "howToFix": [
-        "For creation-rate overflow, wait for the time in the `Retry-After` header.",
+        "For creation-rate overflow or too many turn requests, wait for the time in the `Retry-After` header.",
         "For concurrent turn overflow, or when `Retry-After` is absent, retry with backoff and jitter, and limit how many turns you run at once. See [limit and capacity outcomes](/platform/usage-and-spending-limits#limit-and-capacity-outcomes)."
       ],
       "retryable": true
