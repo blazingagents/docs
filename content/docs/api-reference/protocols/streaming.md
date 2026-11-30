@@ -57,8 +57,11 @@ Failures depend on when they happen:
   available. Await `text` or `object` when you need the final outcome.
 
 To cancel a chat turn or an approval continuation, abort its `AbortSignal` or
-cancel the stream you are reading or relaying. Completion and object calls also
-accept `abortSignal`.
+cancel the stream you are reading or relaying. A caller that disconnects from a
+chat turn stops it as cancelled, the same as an abort. Completion and object
+calls also accept `abortSignal`. A completion or object stream that is silent
+notices a client that left only when the model next produces text, so the call
+can keep running until then.
 
 An ordinary failed or canceled chat turn leaves the transcript as it was,
 including the previous answer when you regenerate. A model spending stop
@@ -164,7 +167,7 @@ The approved tool did not run, and the approval round ended as failed. Send the 
 
 ### Interruptions [#interruption-events]
 
-A stream can be cut after it starts, for example when the platform restarts or loses its connection to the running turn. Instead of ending as if the answer were complete, the stream sends the event with `code: "turn_interrupted"`, then an error chunk, then `data: [DONE]`:
+A stream can be cut after it starts, for example when the platform restarts mid-turn. When the platform can still write to the stream, it does not end as if the answer were complete. It sends the event with `code: "turn_interrupted"`, then an error chunk, then `data: [DONE]`:
 
 ```text
 data: {"type":"data-ba-error","transient":true,"data":{"code":"turn_interrupted","message":"The turn was interrupted before it finished. Read the session's messages to see what was saved. The session may stay busy for up to a minute."}}
@@ -176,7 +179,9 @@ data: [DONE]
 
 `turn_interrupted` is a stream code only. No HTTP error returns it.
 
-The turn may have saved its work before the cut. Read the session's messages to see what was saved, and keep the output you already showed. The session can stay busy for up to a minute. A new turn sent in that time returns [`session_busy`](/api-reference/protocols/errors#session_busy) and then [`session_turn_unresponsive`](/api-reference/protocols/errors#session_turn_unresponsive). Wait for the seconds in its `Retry-After` header, then send again under a new message ID.
+A platform fault can also end the connection with no warning. The stream then closes with no `turn_interrupted` event and no `data: [DONE]`. Treat any chat or approval-continuation stream that closes without `data: [DONE]` as interrupted, whatever chunks came before. `data: [DONE]` is sent only once the turn's outcome is recorded, so a stream without it tells you nothing about that outcome.
+
+The turn may have saved its work before the cut. Read the session's messages to see what was saved, as described in [read the history](/platform/sessions-and-turns#read-the-history), and keep the output you already showed. The session can stay busy for up to a minute. A new turn sent in that time returns [`session_busy`](/api-reference/protocols/errors#session_busy) and then [`session_turn_unresponsive`](/api-reference/protocols/errors#session_turn_unresponsive). Wait for the seconds in its `Retry-After` header, then send again under a new message ID.
 
 Completion and object streams use plain text and do not carry this event. A cut stream fails, and awaiting the final value raises `stream_error`.
 
