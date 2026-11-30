@@ -1115,14 +1115,15 @@ Your plan, your usage credit, and billing your own users.
 
 **Too many requests at once.**
 
-More turns are running at once than your plan's [concurrent turn limit](/api-reference/protocols/service-limits#concurrent-turns) allows, you created agents, tasks, or workspaces faster than the [creation rate limit](/api-reference/protocols/service-limits#tenant-resource-creation-rate) allows, or you sent turn requests faster than the platform accepts them. Concurrent turn overflow has no `Retry-After`. The other two send `Retry-After` with the whole seconds to wait.
+More turns are running at once than your plan's [concurrent turn limit](/api-reference/protocols/service-limits#concurrent-turns) allows, you created agents, tasks, or workspaces faster than the [creation rate limit](/api-reference/protocols/service-limits#tenant-resource-creation-rate) allows, one credential sent requests faster than its [request rate](/api-reference/protocols/service-limits#turn-request-rate) allows, or your client address failed authentication more than 200 times in 10 seconds, after which every credential from that address is refused for up to 10 seconds. A key that works never counts against its address. Any route can answer this code. Concurrent turn overflow has no `Retry-After`. The others send `Retry-After` with the whole seconds to wait.
 
 HTTP `429`. Retrying the same request can succeed.
 
 To fix it:
 
-- For creation-rate overflow or too many turn requests, wait for the time in the `Retry-After` header.
+- For creation-rate overflow, a credential's request rate, or a blocked address, wait for the time in the `Retry-After` header.
 - For concurrent turn overflow, or when `Retry-After` is absent, retry with backoff and jitter, and limit how many turns you run at once. See [limit and capacity outcomes](/platform/usage-and-spending-limits#limit-and-capacity-outcomes).
+- For a blocked address, replace the made-up or revoked key your client keeps sending.
 
 ### `subscription_required` [#subscription_required]
 
