@@ -29,9 +29,9 @@ described in [Usage and spending limits](/platform/usage-and-spending-limits).
 | <span id="tenant-resource-creation-rate">Tenant resource creation rate</span>       | 60/minute and 1,000/day, independently for Agents, Tasks, and Workspaces                                        | Tenant and resource type  | [`rate_limited`](/api-reference/protocols/errors#rate_limited); use `Retry-After`                                | service protection      |
 | <span id="concurrent-turns">Concurrent turns</span> | 50. Session turns and stateless generation count together | Tenant | [`rate_limited`](/api-reference/protocols/errors#rate_limited) (429) with no `Retry-After`; retry later with backoff | plan |
 | <span id="concurrent-task-runs">Concurrent task runs</span> | 40 | Tenant | extra runs wait as `queued` | plan |
-| <span id="turn-request-rate">Turn request rate</span> | 1,000 per 10 seconds, on `/v1/turns/*`; each serving location counts on its own, so the count is approximate | one credential: an API key, or a dashboard user | [`rate_limited`](/api-reference/protocols/errors#rate_limited) (429) with `Retry-After: 10` | service protection |
-| <span id="request-rate">Other request rate</span> | about 200 per 10 seconds; each API process counts 100 on its own, so the total depends on how many processes serve you | one credential | `rate_limited` (429) with `Retry-After: 10` | service protection |
-| <span id="failed-authentication-rate">Failed authentications</span> | 200 per 10 seconds | one client address; only requests answered `401` count | `rate_limited` (429) for up to 10 seconds, whatever credential the address sends, with `Retry-After` set to the seconds left | service protection |
+| <span id="turn-request-rate">Turn request rate</span> | A platform setting per 10 seconds, on `/v1/turns/*`, sized from platform capacity so a tenant within its plan's [concurrent turns](#concurrent-turns) does not reach it. The value is not fixed and can differ between environments. Each serving location counts on its own, so the count is approximate | one credential: an API key, or a dashboard user | [`rate_limited`](/api-reference/protocols/errors#rate_limited) (429) with `Retry-After: 10` | service protection |
+| <span id="request-rate">Other request rate</span> | A platform setting per 10 seconds, sized from platform capacity. The value is not fixed and can differ between environments. Each serving process counts on its own, so the count is approximate | one credential | `rate_limited` (429) with `Retry-After: 10` | service protection |
+| <span id="failed-authentication-rate">Failed authentications</span> | A platform setting per 10 seconds, sized from platform capacity. The value is not fixed and can differ between environments | one client address; only requests answered `401` count | `rate_limited` (429) for up to 10 seconds, whatever credential the address sends, with `Retry-After` set to the seconds left | service protection |
 | <span id="mcp-connections-per-agent">MCP Connections per Agent</span>               | 10                                                                                                             | Agent                     | `validation_failed`                                             | fixed                   |
 | <span id="agent-page">Agent page</span>                                             | default 50; max 100                                                                                            | list request              | `validation_failed`                                             | fixed                   |
 | <span id="agent-avatar-upload">Agent avatar upload</span>                           | 512 KiB; PNG, JPEG, or WebP matching filename extension                                                        | upload                    | 413 for size; 415 for media type; code `invalid_request`        | fixed                   |
@@ -115,12 +115,15 @@ off, cannot shrink a single oversized input, or fails. A turn deadline does not
 undo work a tool has already sent to an external system.
 
 The request rates guard the platform against a runaway caller, and the failed
-authentication limit guards it against floods of made-up keys. Neither is a
+authentication limit guards it against floods of made-up keys. Blazing Agents
+sizes all three from the capacity of the platform behind each environment, so
+their values are not fixed and can rise as capacity grows. Do not hard-code
+them. Read the `Retry-After` header on a `429` instead. None of the three is a
 product limit: your plan's concurrency is, and 50 concurrent turns of a few
-seconds each stay under 20 requests a second. A request that authenticates never
-counts against its address, so a backend with a working key never meets the
-failed authentication limit, and Tenants behind one shared egress do not share a
-count. Any route can answer `rate_limited`, so retry with backoff.
+seconds each stay under 20 requests a second, which the Turn request rate is
+sized to stay above. A request that authenticates never counts against its
+address, so a backend with a working key never meets the failed authentication
+limit, and Tenants behind one shared egress do not share a count. Any route can answer `rate_limited`, so retry with backoff.
 
 Session turns, stateless generation, and task runs are all metered turns.
 Memories do not count toward durable storage. Your model spending limit is neither a
