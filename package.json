@@ -20,7 +20,7 @@
     "smoke:examples": "node scripts/smoke-examples.mjs"
   },
   "dependencies": {
-    "@blazingagents/sdk": "0.59.0",
+    "@blazingagents/sdk": "0.60.0",
     "@orama/orama": "^3.1.18",
     "@tanstack/react-router": "^1.170.32",
     "@tanstack/react-start": "^1.168.49",
