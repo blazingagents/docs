@@ -1,10 +1,7 @@
 import {
   Children,
-  cloneElement,
-  createElement,
   type HTMLAttributes,
   isValidElement,
-  type ReactElement,
   type ReactNode,
   type TableHTMLAttributes,
 } from "react";
@@ -18,9 +15,6 @@ const endpointHeading = /^(DELETE|GET|PATCH|POST|PUT) (\/v1\/\S+)$/;
 const leadingHash = /^#/;
 const parameterHeader =
   /^(Body field|Parameter|Path parameter|Query parameter)$/;
-const booleanParameters = new Set(["approved", "forwardUserId"]);
-const integerParameters = new Set(["limit", "version"]);
-const stringArrayParameters = new Set(["forwardedMetadataKeys"]);
 const preservedTerms = new Map([
   ["api", "API"],
   ["id", "ID"],
@@ -73,20 +67,14 @@ export function ApiReferenceTable({
   if (!layout) {
     return <table {...props}>{children}</table>;
   }
-  const normalizedLayout =
-    layout === "location-first" ? "field-location" : layout;
-  const normalizedChildren =
-    layout === "location-first"
-      ? normalizeLegacyParameterRows(children)
-      : children;
   return (
     <div className="api-parameter-table-scroll">
       <table
         {...props}
-        data-api-parameter-layout={normalizedLayout}
+        data-api-parameter-layout={layout}
         data-api-parameter-required={headers.includes("Required") || undefined}
       >
-        {normalizedChildren}
+        {children}
       </table>
     </div>
   );
@@ -208,9 +196,6 @@ function getParameterTableLayout(headers: string[]): string | undefined {
   if (!(headers.includes("Description") || headers.includes("Default"))) {
     return;
   }
-  if (headers[0] === "Location" && headers[1] === "Field") {
-    return "location-first";
-  }
   if (
     headers[0] === "Field" &&
     headers.includes("Location") &&
@@ -224,68 +209,4 @@ function getParameterTableLayout(headers: string[]): string | undefined {
     }
     return headers.length === 3 ? "field-compact" : "field-first";
   }
-}
-
-function normalizeLegacyParameterRows(nodes: ReactNode): ReactNode {
-  return Children.map(nodes, (node) => {
-    if (!isValidElement<{ children?: ReactNode }>(node)) {
-      return node;
-    }
-    if (node.type !== "tr") {
-      return cloneElement(
-        node,
-        undefined,
-        normalizeLegacyParameterRows(node.props.children)
-      );
-    }
-    const cells = Children.toArray(node.props.children).filter(
-      (cell): cell is ReactElement<{ children?: ReactNode }> =>
-        isValidElement(cell)
-    );
-    if (cells.length !== 4) {
-      return node;
-    }
-    const [locationCell, fieldCell, requiredCell, descriptionCell] = cells;
-    const isHeader = fieldCell.type === "th";
-    const fieldName = getText(fieldCell.props.children).trim();
-    const type = isHeader ? "Type" : getLegacyParameterType(fieldName);
-    const location = isHeader
-      ? "Location"
-      : getText(locationCell.props.children).trim().toLowerCase();
-    const requirement = isHeader
-      ? "Required"
-      : getLegacyRequirement(getText(requiredCell.props.children).trim());
-    const cellType = isHeader ? "th" : "td";
-
-    return cloneElement(node, undefined, [
-      cloneElement(fieldCell, { key: "field" }),
-      createElement(cellType, { key: "type" }, type),
-      cloneElement(locationCell, { key: "location" }, location),
-      cloneElement(requiredCell, { key: "required" }, requirement),
-      cloneElement(descriptionCell, { key: "description" }),
-    ]);
-  });
-}
-
-function getLegacyParameterType(field: string): string {
-  if (booleanParameters.has(field)) {
-    return "boolean";
-  }
-  if (integerParameters.has(field)) {
-    return "integer";
-  }
-  if (stringArrayParameters.has(field)) {
-    return "string[]";
-  }
-  return "string";
-}
-
-function getLegacyRequirement(value: string): string {
-  if (value === "yes") {
-    return "required";
-  }
-  if (value === "no") {
-    return "";
-  }
-  return value;
 }
