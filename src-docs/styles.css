@@ -274,13 +274,6 @@ body {
   border-bottom: 1px solid var(--color-fd-border);
 }
 
-.api-reference-page table[data-api-parameter-layout="location-first"] tr {
-  grid-template:
-    "field location required ." auto
-    "description description description description" auto /
-    max-content max-content max-content 1fr;
-}
-
 .api-reference-page table[data-api-parameter-layout="field-location"] tr {
   grid-template:
     "field type location required ." auto
@@ -308,9 +301,6 @@ body {
 }
 
 .api-reference-page
-  table[data-api-parameter-layout="location-first"]
-  td:nth-child(2),
-.api-reference-page
   table[data-api-parameter-layout="field-first"]
   td:nth-child(1),
 .api-reference-page
@@ -327,11 +317,7 @@ body {
   color: var(--color-fd-primary);
 }
 
-.api-reference-page table[data-api-parameter-layout] td:first-child code,
-.api-reference-page
-  table[data-api-parameter-layout="location-first"]
-  td:nth-child(2)
-  code {
+.api-reference-page table[data-api-parameter-layout] td:first-child code {
   padding: 0;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -357,9 +343,6 @@ body {
 }
 
 .api-reference-page
-  table[data-api-parameter-layout="location-first"]
-  td:nth-child(4),
-.api-reference-page
   table[data-api-parameter-layout="field-first"]
   td:nth-child(4),
 .api-reference-page
@@ -371,18 +354,6 @@ body {
   grid-area: description;
   padding-top: 0.125rem;
   color: var(--color-fd-muted-foreground);
-}
-
-.api-reference-page
-  table[data-api-parameter-layout="location-first"]
-  td:nth-child(1) {
-  grid-area: location;
-}
-
-.api-reference-page
-  table[data-api-parameter-layout="location-first"]
-  td:nth-child(3) {
-  grid-area: required;
 }
 
 .api-reference-page
@@ -415,12 +386,6 @@ body {
   grid-area: default;
 }
 
-.api-reference-page
-  table[data-api-parameter-layout="location-first"]
-  td:nth-child(1),
-.api-reference-page
-  table[data-api-parameter-layout="location-first"]
-  td:nth-child(3),
 .api-reference-page
   table[data-api-parameter-layout="field-first"]
   td:nth-child(3),
@@ -470,9 +435,6 @@ body {
 }
 
 .api-reference-page
-  table[data-api-parameter-required="true"][data-api-parameter-layout="location-first"]
-  td:nth-child(3),
-.api-reference-page
   table[data-api-parameter-required="true"][data-api-parameter-layout="field-first"]
   td:nth-child(3),
 .api-reference-page
@@ -487,10 +449,6 @@ body {
   border-radius: 0.3rem;
 }
 
-.dark
-  .api-reference-page
-  table[data-api-parameter-required="true"][data-api-parameter-layout="location-first"]
-  td:nth-child(3),
 .dark
   .api-reference-page
   table[data-api-parameter-required="true"][data-api-parameter-layout="field-first"]
@@ -988,14 +946,6 @@ body {
     grid-template:
       "field type" auto
       "location required" auto
-      "description description" auto /
-      minmax(0, 1fr) auto;
-  }
-
-  .api-reference-page table[data-api-parameter-layout="location-first"] tr {
-    grid-template:
-      "field required" auto
-      "location location" auto
       "description description" auto /
       minmax(0, 1fr) auto;
   }

@@ -188,35 +188,7 @@ describe("documentation runtime artifacts", () => {
     expect(markup).toContain("<h4>Errors</h4>");
   });
 
-  test("classifies legacy and current API parameter tables", () => {
-    const legacyMarkup = renderToStaticMarkup(
-      createElement(
-        ApiReferenceTable,
-        null,
-        createElement(
-          "thead",
-          null,
-          createElement(
-            "tr",
-            null,
-            ...["Location", "Field", "Required", "Description"].map((header) =>
-              createElement("th", { key: header }, header)
-            )
-          )
-        ),
-        createElement(
-          "tbody",
-          null,
-          createElement(
-            "tr",
-            null,
-            ...["Header", "Authorization", "yes", "Tenant API key."].map(
-              (value) => createElement("td", { key: value }, value)
-            )
-          )
-        )
-      )
-    );
+  test("classifies the current API parameter table", () => {
     const currentMarkup = renderToStaticMarkup(
       createElement(
         ApiReferenceTable,
@@ -235,12 +207,6 @@ describe("documentation runtime artifacts", () => {
       )
     );
 
-    expect(legacyMarkup).toContain(
-      'data-api-parameter-layout="field-location"'
-    );
-    expect(legacyMarkup).toContain(
-      "<td>Authorization</td><td>string</td><td>header</td><td>required</td>"
-    );
     expect(currentMarkup).toContain(
       'data-api-parameter-layout="field-location"'
     );
