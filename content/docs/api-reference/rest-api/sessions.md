@@ -320,7 +320,7 @@ curl --request DELETE "$BLAZING_AGENTS_BASE_URL/v1/agents/ag_1234567890ABCDEF/se
 
 Fork a session at an accepted assistant message.
 
-Copies the conversation through the selected branchable assistant message, inclusive, into an idle Session. Inherits saved agent configuration, metadata and userId. Runs no model or Tool. Workspace files and Memories remain shared and live. Reuse the same Idempotency-Key after uncertain acknowledgement. A different message with that key conflicts; a deleted child returns 410. An earlier accepted message remains eligible while the source is running.
+Copies the conversation through the selected branchable assistant message, inclusive, into an idle Session. Inherits saved agent configuration, metadata and userId. Runs no model or Tool. Workspace files and Memories remain shared and live. Reuse the same Idempotency-Key after uncertain acknowledgement. A different message with that key conflicts; a deleted child returns 410. An earlier accepted message remains eligible while the source is running. Once `DELETE /v1/agents/{agentId}` returns, or the tenant's scheduled deletion has started, the fork returns `404 not_found`.
 
 #### Request
 

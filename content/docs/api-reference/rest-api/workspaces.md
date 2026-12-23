@@ -224,7 +224,7 @@ curl "$BLAZING_AGENTS_BASE_URL/v1/workspaces/ws_1234567890ABCDEF" \
 
 Update a workspace.
 
-Updates a workspace's name, metadata, or network policy. Send at least one field. `metadata` and `networkPolicy` replace their current values, and `name: null` clears the name. `userId` cannot be changed. If a new network policy switches between `unrestricted` and a restricted mode, a running workspace saves its files and stops; it applies the new policy the next time an agent uses it. A concurrent workspace change can return `409 workspace_busy`; retry after the active work finishes.
+Updates a workspace's name, metadata, or network policy. Send at least one field. `metadata` and `networkPolicy` replace their current values, and `name: null` clears the name. `userId` cannot be changed. If a new network policy switches between `unrestricted` and a restricted mode, a running workspace saves its files and stops; it applies the new policy the next time an agent uses it. That switch returns `409 workspace_busy` while the workspace runs a command, or a background command of a turn that is still running, and a concurrent workspace change returns it too; retry after the active work finishes.
 
 #### Request
 
