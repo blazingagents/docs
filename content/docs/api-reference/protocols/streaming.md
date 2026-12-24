@@ -105,6 +105,18 @@ is saved in the history. In a React app,
 [`useBlazingAgentsChat`](/sdk/typescript/use-blazing-agents-chat) reads this
 event and confirms the message from the history for you.
 
+## Retried answers [#retried-answers]
+
+When the model's connection breaks partway through an answer, the platform asks the model again and you do not need to resend. A chat or approval-continuation stream first takes back the unfinished answer with one AI SDK chunk:
+
+```text
+data: {"type":"reset-step"}
+```
+
+Drop everything you rendered since the last `start-step`, then render what follows. The AI SDK's `useChat` and `readUIMessageStream` do this for you. When every retry fails, the turn fails and the stream ends with an error chunk.
+
+Completion and object streams are plain text and cannot take text back. If the model breaks after some text reached you, the stream fails with `stream_error`, so discard the partial text and call again. A break before any text is retried for you.
+
 ## Error events [#error-events]
 
 A chat or approval-continuation stream that fails after it starts cannot change its HTTP status, which is already `200`. When the failure has a code, the stream sends one transient `data-ba-error` event, then the AI SDK error chunk, which carries only `errorText`:
