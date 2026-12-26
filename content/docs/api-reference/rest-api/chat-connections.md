@@ -211,6 +211,7 @@ Response schema: `ChatConnection`.
 | `403` | [`forbidden`](/api-reference/protocols/errors#forbidden), [`insufficient_scope`](/api-reference/protocols/errors#insufficient_scope) | The caller is not allowed to make this request |
 | `404` | [`not_found`](/api-reference/protocols/errors#not_found) | The resource was not found |
 | `409` | [`admin_agent_managed`](/api-reference/protocols/errors#admin_agent_managed) | The request conflicts with the resource's current state |
+| `413` | [`invalid_request`](/api-reference/protocols/errors#invalid_request) | The request body is too large |
 | `429` | [`rate_limited`](/api-reference/protocols/errors#rate_limited) | Too many requests |
 | `500` | [`internal`](/api-reference/protocols/errors#internal) | The request failed on our side |
 | `502` | [`internal`](/api-reference/protocols/errors#internal) | An upstream service failed |
@@ -397,6 +398,7 @@ Response schema: `ChatConnection`.
 | `403` | [`forbidden`](/api-reference/protocols/errors#forbidden), [`insufficient_scope`](/api-reference/protocols/errors#insufficient_scope) | The caller is not allowed to make this request |
 | `404` | [`not_found`](/api-reference/protocols/errors#not_found) | The resource was not found |
 | `409` | [`chat_webhook_conflict`](/api-reference/protocols/errors#chat_webhook_conflict) | The request conflicts with the resource's current state |
+| `413` | [`invalid_request`](/api-reference/protocols/errors#invalid_request) | The request body is too large |
 | `429` | [`rate_limited`](/api-reference/protocols/errors#rate_limited) | Too many requests |
 | `500` | [`internal`](/api-reference/protocols/errors#internal) | The request failed on our side |
 | `502` | [`internal`](/api-reference/protocols/errors#internal), [`chat_webhook_registration_failed`](/api-reference/protocols/errors#chat_webhook_registration_failed) | An upstream service failed |
@@ -534,6 +536,7 @@ Response schema: `ChatConnection`.
 | `403` | [`forbidden`](/api-reference/protocols/errors#forbidden), [`insufficient_scope`](/api-reference/protocols/errors#insufficient_scope) | The caller is not allowed to make this request |
 | `404` | [`not_found`](/api-reference/protocols/errors#not_found) | The resource was not found |
 | `409` | [`chat_webhook_conflict`](/api-reference/protocols/errors#chat_webhook_conflict) | The request conflicts with the resource's current state |
+| `413` | [`invalid_request`](/api-reference/protocols/errors#invalid_request) | The request body is too large |
 | `429` | [`rate_limited`](/api-reference/protocols/errors#rate_limited) | Too many requests |
 | `500` | [`internal`](/api-reference/protocols/errors#internal) | The request failed on our side |
 | `502` | [`internal`](/api-reference/protocols/errors#internal), [`chat_webhook_registration_failed`](/api-reference/protocols/errors#chat_webhook_registration_failed) | An upstream service failed |
