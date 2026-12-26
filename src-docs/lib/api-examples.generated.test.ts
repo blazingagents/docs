@@ -196,6 +196,7 @@ describe("generated REST API examples", () => {
       "402",
       "403",
       "404",
+      "413",
       "422",
       "429",
       "500",
